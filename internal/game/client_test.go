@@ -187,6 +187,19 @@ func TestHTTPErrors(t *testing.T) {
 	}
 }
 
+func TestSolveRejectsOversizedResponse(t *testing.T) {
+	calls := 0
+	c := testClient(func(w http.ResponseWriter, r *http.Request) {
+		calls++
+		w.WriteHeader(http.StatusOK)
+		w.Write(make([]byte, maxResponse+1))
+	})
+	_, err := c.Solve(context.Background())
+	if err == nil || !strings.Contains(err.Error(), "exceeded 16 MiB") || calls != 1 {
+		t.Fatalf("expected oversized response failure, calls=%d err=%v", calls, err)
+	}
+}
+
 func TestCancelledRequest(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
