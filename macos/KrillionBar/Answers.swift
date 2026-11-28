@@ -157,8 +157,8 @@ struct AnswerClient {
         case 401, 403: throw AnswerError.denied
         default: throw AnswerError.badResponse("HTTP \(response.statusCode)")
         }
-        guard data.count <= 8 * 1024 * 1024 else {
-            throw AnswerError.badResponse("response exceeded 8 MiB")
+        guard data.count <= 16 * 1024 * 1024 else {
+            throw AnswerError.badResponse("response exceeded 16 MiB")
         }
         do {
             return try JSONDecoder().decode(T.self, from: data)
