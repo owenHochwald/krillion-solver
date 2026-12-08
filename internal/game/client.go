@@ -13,7 +13,7 @@ import (
 )
 
 const Origin = "https://krillion.io"
-const maxResponse = 8 << 20
+const maxResponse = 16 << 20
 
 var errDateMismatch = errors.New("the daily puzzle changed while loading")
 
@@ -158,7 +158,7 @@ func (c *Client) get(ctx context.Context, path string, dst any) error {
 		return fmt.Errorf("could not read Krillion's response: %w", err)
 	}
 	if len(body) > maxResponse {
-		return errors.New("Krillion's response exceeded 8 MiB")
+		return errors.New("Krillion's response exceeded 16 MiB")
 	}
 	if err := json.Unmarshal(body, dst); err != nil {
 		return fmt.Errorf("Krillion returned unexpected JSON for %s: %w", path, err)

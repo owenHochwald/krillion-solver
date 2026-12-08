@@ -92,4 +92,15 @@ final class AnswerClientTests: XCTestCase {
             XCTFail("Expected validation failure")
         } catch AnswerError.badResponse { }
     }
+
+    func testRejectsOversizedResponse() async throws {
+        let big = Data(repeating: 0x20, count: 16 * 1024 * 1024 + 1)
+        StubProtocol.handler = { _ in (200, big) }
+        do {
+            _ = try await client().solve()
+            XCTFail("Expected oversized response")
+        } catch let AnswerError.badResponse(detail) {
+            XCTAssertTrue(detail.contains("16 MiB"))
+        }
+    }
 }
